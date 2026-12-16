@@ -66,12 +66,21 @@ file_write('database.json', encode_json(data));
 
 ### Example 3: Register a custom command
 ```scarpet
-// scripts/command_mods.sc
-command('ce_mods', 'ops', 'Lists installed mods', _ -> (
-    files = file_list('mods');
-    mods = lfilter(files, endswith(_, '.jar'));
-    str('Installed mods (%d): %s', length(mods), join(mods, ', '))
-));
+// scripts/backup_config.sc
+// Crea un backup automático de un archivo de configuración al iniciar
+
+__on_server_starts() -> (
+    original = 'config/important-mod/settings.json';
+    backup = 'config/important-mod/settings.backup.json';
+    
+    if (file_exists(original),
+        content = file_read(original);
+        file_write(backup, content);
+        print(str('Backup creado: %s', backup));
+    ,
+        print('El archivo original no existe, no se hizo backup.');
+    )
+);
 ```
 
 ## 📄 License
