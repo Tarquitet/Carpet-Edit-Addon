@@ -80,6 +80,56 @@ jobs:
 
       - name: Locate JAR
         run: |
-          JAR=$(find build/libs -name "*.jar" \
-            ! -name "*-sources.jar" \
-            ! -name "*-javadoc
+          JAR=$(find build/libs -name '*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            | head -n 1)
+
+          if [ -z "$JAR" ]; then
+            echo "::error::No JAR found in build/libs"
+            exit 1
+          fi
+
+          echo "JAR=$JAR" >> "$GITHUB_ENV"
+          echo "Found: $JAR"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ env.RELEASE_NAME }}
+          body_path: release_notes.md
+          files: |
+            ${{ env.JAR }}
+            build/libs/*-sources.jar
+          draft: false
+          prerelease: >-
+            ${{
+              contains(github.ref_name, '-alpha') ||
+              contains(github.ref_name, '-beta')  ||
+              contains(github.ref_name, '-rc')
+            }}
+
+      - name: Publish to Modrinth
+        if: vars.PUBLISH_MODRINTH == 'true'
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          name: ${{ env.RELEASE_NAME }}
+          version: ${{ env.FULL_VERSION }}
+          version-type: >-
+            ${{
+              contains(github.ref_name, '-alpha') && 'alpha' ||
+              contains(github.ref_name, '-beta')  && 'beta'  ||
+              'release'
+            }}
+          changelog-file: release_notes.md
+          files: |
+            ${{ env.JAR }}
+            build/libs/*-sources.jar
+
+          loaders: fabric
+          game-versions: ${{ env.MC_VERSIONS }}
+          java: ${{ env.JAVA_VERSION }}
