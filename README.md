@@ -42,46 +42,44 @@ Once installed, the following functions will be available in any Scarpet script 
 | `file_exists(path)` | Checks if a file or directory exists. | `boolean` |
 | `file_create_dir(path)` | Creates a directory (and its subdirectories if necessary). | `boolean` |
 
-### Example 1: Generate a configuration file
-```scarpet
-// scripts/setup.sc
-__on_server_starts() -> (
-    path = 'config/my-mod/config.json';
-    if (!file_exists(path),
-        file_create_dir('config/my-mod');
-        default_data = {'enabled' -> true, 'message' -> 'Hello world'};
-        file_write(path, encode_json(default_data));
-        print('Initial configuration created.');
-    )
-);
-```
+### 📚 Examples
 
-### Example 2: Player Database (JSON)
-```scarpet
-// Save player coins
-data = decode_json(file_read('database.json'));
-data:'players':'Tarquitet':'coins' = 500;
-file_write('database.json', encode_json(data));
-```
+Check the [examples/](examples/) folder for ready-to-use scripts covering:
+- Configuration file generation
+- Player databases with JSON
+- Automatic backups
+- External server config editing
 
-### Example 3: Register a custom command
-```scarpet
-// scripts/backup_config.sc
-// Crea un backup automático de un archivo de configuración al iniciar
+### 📋 Supported Formats
 
-__on_server_starts() -> (
-    original = 'config/important-mod/settings.json';
-    backup = 'config/important-mod/settings.backup.json';
-    
-    if (file_exists(original),
-        content = file_read(original);
-        file_write(backup, content);
-        print(str('Backup creado: %s', backup));
-    ,
-        print('El archivo original no existe, no se hizo backup.');
-    )
-);
-```
+Works with **any text-based file**: `.json`, `.yml`, `.js`, `.lua`, `.py`, `.html`, `.php`, `.csv`, `.txt`, `.log`, and more.
+
+Binary files (`.jar`, `.png`, `.db`, `.zip`) are **not supported** and may be corrupted if modified.
+
+## 🗺️ Roadmap & Feature Status
+
+Here is the current status of the features. You can track progress and suggest new ideas in the [GitHub Issues](https://github.com/Tarquitet/Carpet-Edit-Addon/issues) section.
+
+| Feature / Function | Description | Status |
+| :--- | :--- | :---: |
+| `file_read` | Reads the full content of a file. | ✅ Done |
+| `file_write` | Writes/overwrites content to a file. | ✅ Done |
+| `file_append` | Appends content to the end of a file. | ✅ Done |
+| `file_delete` | Deletes a file. | ✅ Done |
+| `file_exists` | Checks if a file or directory exists. | ✅ Done |
+| `file_create_dir` | Creates nested directories. | ✅ Done |
+| `file_list` | Lists files and directories in a path. | 📅 Planned |
+| `file_copy` | Copies a file to a new location. | 💡 Idea |
+| `file_move` | Moves or renames a file. | 💡 Idea |
+| `file_is_dir` | Checks if a path is a directory. | 💡 Idea |
+| `file_lines` | Reads a file and returns a list of strings (line by line). | 💡 Idea |
+| `decode_yaml` / `encode_yaml` | Native support for YAML files (`.yml`). | 💡 Idea |
+| SQLite Support | Real database integration (`.db`). | 💡 Idea |
+| Security Sandbox | Restrict Scarpet file access to specific allowed folders. | 💡 Idea |
+| File Locking | Prevents concurrent script edits on the same file. | 💡 Idea |
+| File Watcher | Triggers Scarpet events when a file is changed externally. | 💡 Idea |
+
+---
 
 ## 📄 License
 

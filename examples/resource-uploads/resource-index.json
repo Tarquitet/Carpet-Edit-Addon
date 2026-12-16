@@ -1,0 +1,17 @@
+[
+  {
+    "source": "custom_song.ogg",
+    "target": "assets/minecraft/sounds/music/game/creative/creative1.ogg",
+    "type": "music"
+  },
+  {
+    "source": "my_painting.png",
+    "target": "assets/minecraft/textures/painting/painting_kristoffer_zetterstrand.png",
+    "type": "painting"
+  },
+  {
+    "source": "custom_model.js",
+    "target": "assets/minecraft/models/item/diamond_sword.json",
+    "type": "model"
+  }
+]
