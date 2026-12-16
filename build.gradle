@@ -1,0 +1,80 @@
+import groovy.xml.XmlSlurper
+
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        url 'https://masa.dy.fi/maven'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "carpet:fabric-carpet:${project.carpet_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}"}
+    }
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {
+    }
+}
+
+task findCarpetVersion {
+    doLast {
+        def mcVersion = project.minecraft_version
+        def metadataUrl = "https://masa.dy.fi/maven/carpet/fabric-carpet/maven-metadata.xml"
+
+        try {
+            def xml = new URL(metadataUrl).text
+            def versions = new XmlSlurper().parseText(xml).versioning.versions.version
+
+            def latest = versions.findAll { it.text().startsWith(mcVersion) }
+                    .findAll { !it.text().contains('beta') }
+                    .last()
+
+            println "Last version for ${mcVersion}: ${latest}"
+            println "Add this into gradle.properties: carpet_version=${latest}"
+        } catch (Exception e) {
+            println "No version found: ${e.message}"
+        }
+    }
+}

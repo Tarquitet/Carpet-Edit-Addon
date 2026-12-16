@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "carpet-edit-addon",
+  "version": "${version}",
+  "name": "Carpet Edit Addon",
+  "description": "Use scarpet to create, edit, delete files as CONFIG, JSON, TXT, JS from mods or create new ones.",
+  "authors": ["Tarquitet"],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/carpet-edit-addon",
+    "sources": "https://github.com/Tarquitet/carpet-edit-addon",
+    "issues": "https://github.com/Tarquitet/carpet-edit-addon/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/carpet-edit-addon/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["org.tarquitet.carpetedit.CarpetEditAddon"]
+  },
+  "mixins": [],
+  "depends": {
+    "minecraft": ">=26.4",
+    "carpet": "*"
+  }
+}
